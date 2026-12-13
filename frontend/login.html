@@ -1,0 +1,674 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sign in | DisasterGuard AI</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700&family=JetBrains+Mono:wght@500;700&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/static/design.css?v=1">
+<link rel="stylesheet" href="/static/auth.css?v=globe-hd-1">
+</head>
+<body class="open">
+<canvas id="bg" aria-hidden="true"></canvas>
+<div id="globe"></div>
+<div class="vignette"></div>
+<div class="ui">
+  <div class="brand">
+    <svg viewBox="0 0 32 32"><path d="M16 3 27 7v8c0 7-4.7 11.7-11 14C9.7 26.7 5 22 5 15V7l11-4Z"/><path d="m10.5 16 3.5 3.5 7.5-8"/></svg>
+    <b>DisasterGuard <span>AI</span><small>GEOSPATIAL INTELLIGENCE</small></b>
+  </div>
+  <div class="layers" id="layers">
+    <button class="on" data-l="sat">SATELLITE</button>
+    <button data-l="day">DAY</button>
+    <button data-l="night">NIGHT</button>
+  </div>
+
+  <aside class="live">
+    <h3><span class="dot"></span>LIVE GLOBAL HAZARDS</h3>
+    <div class="stats">
+      <div><b id="s-eq">-</b>quakes 24h</div>
+      <div><b id="s-strong">-</b>M5+</div>
+      <div><b id="s-gd">-</b>GDACS alerts</div>
+    </div>
+    <div class="list" id="list"><span style="color:#94a3b8">Loading live feeds...</span></div>
+    <div class="legend">
+      <span><i style="background:#fde047"></i>M&lt;3</span><span><i style="background:#fb923c"></i>M3-4.5</span>
+      <span><i style="background:#ef4444"></i>M4.5-6</span><span><i style="background:#f472b6"></i>M6+</span>
+      <span>Sources: USGS, GDACS</span>
+    </div>
+  </aside>
+
+  <div class="access" id="access">
+    <h2>See the planet's hazards before they reach you</h2>
+    <p>Live earthquakes, disaster alerts and AI flood risk, worldwide.</p>
+    <button class="cta" id="open-login" type="button">
+      <svg viewBox="0 0 32 32"><path d="M16 3 27 7v8c0 7-4.7 11.7-11 14C9.7 26.7 5 22 5 15V7l11-4Z"/><path d="m10.5 16 3.5 3.5 7.5-8"/></svg>
+      ACCESS COMMAND DECK <span class="arrow">&rarr;</span>
+    </button>
+  </div>
+
+  <section class="card" id="card">
+    <button class="close" id="close-login" type="button" aria-label="Close">&times;</button>
+    <h1 id="card-title">Welcome back</h1>
+    <p class="sub" id="card-subtitle">Sign in to open your command deck.</p>
+    <div class="tabs" id="tabs">
+      <button type="button" class="on" id="tab-login">Sign in</button>
+      <button type="button" id="tab-register">Create account</button>
+    </div>
+    <form id="form" autocomplete="on">
+      <label for="u">EMAIL OR USERNAME</label>
+      <input id="u" name="username" autocomplete="username" required minlength="3" maxlength="254" placeholder="you@example.com or username">
+      <div id="name-fields" hidden>
+        <label for="name">FULL NAME</label>
+        <input id="name" name="name" autocomplete="name" maxlength="100" placeholder="Your name">
+      </div>
+      <div id="email-fields" hidden>
+        <label for="email">EMAIL</label>
+        <input id="email" name="email" type="email" autocomplete="email" maxlength="254" placeholder="you@example.com">
+      </div>
+      <label for="p">PASSWORD</label>
+      <div class="field">
+        <input id="p" name="password" type="password" autocomplete="current-password" required minlength="8" maxlength="128" placeholder="At least 8 characters">
+        <button type="button" class="eye" id="eye">SHOW</button>
+      </div>
+      <div class="remember" id="remember-row">
+        <input id="remember-me" name="remember_me" type="checkbox">
+        <label for="remember-me">Remember me on this device</label>
+      </div>
+      <button class="forgot" id="forgot-password" type="button">Forgot password?</button>
+      <div class="hint" id="hint" hidden>Use 8+ characters. Username: letters, numbers, . _ -</div>
+      <button class="go" id="go" type="submit">Sign in</button>
+      <div class="msg" id="msg" role="alert"></div>
+    </form>
+    <form id="registration-verification" autocomplete="off" hidden>
+      <label for="registration-code">EMAIL VERIFICATION CODE</label>
+      <input id="registration-code" name="code" inputmode="numeric" autocomplete="one-time-code" required minlength="6" maxlength="6" placeholder="6-digit code">
+      <button class="go" id="verify-registration" type="submit">Verify email</button>
+      <button class="forgot" id="registration-back" type="button">Back to sign in</button>
+      <div class="msg" id="registration-msg" role="alert"></div>
+    </form>
+    <form id="forgot-form" autocomplete="off" hidden>
+      <label for="forgot-email">REGISTERED EMAIL ADDRESS</label>
+      <input id="forgot-email" name="email" type="email" autocomplete="email" required maxlength="254" placeholder="you@example.com">
+      <button class="go" id="send-verification-code" type="submit">Send Verification Code</button>
+      <button class="forgot" id="forgot-back" type="button">Back to Login</button>
+      <div class="msg" id="forgot-msg" role="status"></div>
+    </form>
+    <form id="otp-form" autocomplete="off" hidden>
+      <p class="sub">Enter the 6-digit code sent to your registered email.</p>
+      <label for="otp-input">VERIFICATION CODE</label>
+      <input id="otp-input" name="otp" inputmode="numeric" autocomplete="one-time-code" required pattern="[0-9]{6}" minlength="6" maxlength="6" placeholder="6-digit code">
+      <div class="countdown" id="otp-countdown" role="status">Code expires in 05:00</div>
+      <button class="go" id="verify-code" type="submit">Verify Code</button>
+      <button class="forgot" id="resend-otp" type="button">Resend OTP</button>
+      <button class="forgot" id="otp-back" type="button">Back to Login</button>
+      <div class="msg" id="otp-msg" role="alert"></div>
+    </form>
+    <form id="new-password-form" autocomplete="off" hidden>
+      <label for="new-password">NEW PASSWORD</label>
+      <div class="field">
+        <input id="new-password" name="new_password" type="password" autocomplete="new-password" required minlength="8" maxlength="128" placeholder="Create a strong password">
+        <button class="eye" id="toggle-reset-password" type="button">SHOW</button>
+      </div>
+      <div class="strength" id="password-strength" aria-live="polite">Password strength: —</div>
+      <ul class="password-rules">
+        <li data-rule="length">At least 8 characters</li>
+        <li data-rule="upper">One uppercase letter</li>
+        <li data-rule="lower">One lowercase letter</li>
+        <li data-rule="number">One number</li>
+        <li data-rule="special">One special character</li>
+      </ul>
+      <label for="confirm-password">CONFIRM NEW PASSWORD</label>
+      <input id="confirm-password" name="confirm_password" type="password" autocomplete="new-password" required minlength="8" maxlength="128" placeholder="Enter the password again">
+      <div class="password-match" id="password-match" aria-live="polite"></div>
+      <button class="go" id="reset-submit" type="submit" disabled>Reset Password</button>
+      <button class="forgot" id="reset-back" type="button">Back to Login</button>
+      <div class="msg" id="reset-msg" role="alert"></div>
+    </form>
+    <div id="reset-success" hidden>
+      <p class="sub">Your password has been reset successfully!</p>
+      <button class="go" id="success-back" type="button">Back to Login</button>
+    </div>
+    <div class="foot">Screening information only. Follow local authorities.</div>
+  </section>
+</div>
+<script src="/static/ticker.js?v=command-1"></script>
+<script>
+(() => {
+  let mode = "login";
+  const $ = (id) => document.getElementById(id);
+  function setMode(m) {
+    mode = m;
+    $("u").maxLength = m === "login" ? 254 : 32;
+    $("u").placeholder = m === "login" ? "you@example.com or username" : "Choose a username";
+    document.querySelector('label[for="u"]').textContent = m === "login" ? "EMAIL OR USERNAME" : "USERNAME";
+    $("tab-login").classList.toggle("on", m === "login");
+    $("tab-register").classList.toggle("on", m === "register");
+    $("go").textContent = m === "login" ? "Sign in" : "Create account";
+    $("p").autocomplete = m === "login" ? "current-password" : "new-password";
+    $("hint").hidden = m === "login";
+    $("forgot-password").hidden = m !== "login";
+    $("remember-row").hidden = m !== "login";
+    $("name-fields").hidden = m !== "register";
+    $("name").required = m === "register";
+    $("email-fields").hidden = m !== "register";
+    $("email").required = m === "register";
+    $("msg").textContent = "";
+  }
+  $("tab-login").onclick = () => setMode("login");
+  $("tab-register").onclick = () => setMode("register");
+  let resetEmail = "";
+  let resetToken = "";
+  let otpExpiresAt = 0;
+  let resendAllowedAt = 0;
+  let otpTimer = null;
+  const resetForms = ["forgot-form", "otp-form", "new-password-form"];
+  function showLogin() {
+    $("form").hidden = false;
+    $("registration-verification").hidden = true;
+    resetForms.forEach((id) => { $(id).hidden = true; });
+    $("reset-success").hidden = true;
+    $("tabs").hidden = false;
+    $("card-title").textContent = "Welcome back";
+    $("card-subtitle").textContent = "Sign in to open your command deck.";
+    $("forgot-msg").textContent = "";
+    $("otp-msg").textContent = "";
+    $("reset-msg").textContent = "";
+    $("registration-msg").textContent = "";
+    $("otp-input").value = "";
+    $("new-password").value = "";
+    $("confirm-password").value = "";
+    $("forgot-email").value = "";
+    resetEmail = "";
+    resetToken = "";
+    if (otpTimer) { clearInterval(otpTimer); otpTimer = null; }
+    setMode("login");
+  }
+  function showResetStage(stage) {
+    $("form").hidden = true;
+    $("registration-verification").hidden = true;
+    $("tabs").hidden = true;
+    ["forgot-msg", "otp-msg", "reset-msg"].forEach((id) => {
+      $(id).textContent = "";
+      $(id).classList.remove("success");
+    });
+    resetForms.forEach((id) => { $(id).hidden = id !== `${stage}-form`; });
+    $("reset-success").hidden = true;
+    const titles = {
+      forgot: ["Forgot Your Password?", "Enter your registered email address to receive a verification code."],
+      otp: ["Verify Your Email", "Enter the 6-digit code sent to your email address."],
+      "new-password": ["Reset Password", "Choose a new password for your account."],
+    };
+    $("card-title").textContent = titles[stage][0];
+    $("card-subtitle").textContent = titles[stage][1];
+  }
+  function formatTime(milliseconds) {
+    const seconds = Math.max(0, Math.ceil(milliseconds / 1000));
+    return `${String(Math.floor(seconds / 60)).padStart(2, "0")}:${String(seconds % 60).padStart(2, "0")}`;
+  }
+  function updateOtpCountdown() {
+    const now = Date.now();
+    const remaining = otpExpiresAt - now;
+    $("otp-countdown").textContent = remaining > 0
+      ? `Code expires in ${formatTime(remaining)}`
+      : "Code expired. Request a new code.";
+    $("verify-code").disabled = remaining <= 0;
+    const resendRemaining = resendAllowedAt - now;
+    $("resend-otp").disabled = resendRemaining > 0;
+    $("resend-otp").textContent = resendRemaining > 0
+      ? `Resend OTP (${formatTime(resendRemaining)})`
+      : "Resend OTP";
+  }
+  function startOtpCountdown() {
+    otpExpiresAt = Date.now() + 5 * 60 * 1000;
+    resendAllowedAt = Date.now() + 61 * 1000;
+    if (otpTimer) clearInterval(otpTimer);
+    updateOtpCountdown();
+    otpTimer = setInterval(updateOtpCountdown, 1000);
+  }
+  $("forgot-password").onclick = () => {
+    showResetStage("forgot");
+    $("forgot-email").focus();
+  };
+  $("forgot-back").onclick = showLogin;
+  $("otp-back").onclick = showLogin;
+  $("reset-back").onclick = showLogin;
+  $("success-back").onclick = showLogin;
+  $("registration-back").onclick = showLogin;
+  $("forgot-form").addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const button = $("send-verification-code");
+    button.disabled = true;
+    $("forgot-msg").textContent = "";
+    try {
+      const email = $("forgot-email").value.trim().toLowerCase();
+      const r = await fetch("/api/auth/forgot-password", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ email }),
+      });
+      const d = await r.json();
+      if (!r.ok) {
+        $("forgot-msg").textContent = typeof d.detail === "string" ? d.detail : "Could not send verification code.";
+        return;
+      }
+      resetEmail = email;
+      $("otp-msg").textContent = "";
+      $("otp-input").value = "";
+      showResetStage("otp");
+      startOtpCountdown();
+    } catch (_) {
+      $("forgot-msg").textContent = "Cannot reach the server.";
+    } finally {
+      button.disabled = false;
+    }
+  });
+  $("otp-form").addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const button = $("verify-code");
+    button.disabled = true;
+    $("otp-msg").textContent = "";
+    $("otp-msg").classList.remove("success");
+    try {
+      const r = await fetch("/api/auth/verify-otp", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ email: resetEmail, otp: $("otp-input").value }),
+      });
+      const d = await r.json();
+      if (!r.ok) {
+        $("otp-msg").textContent = typeof d.detail === "string" ? d.detail : "Invalid or expired code.";
+        return;
+      }
+      resetToken = d.reset_token;
+      if (otpTimer) { clearInterval(otpTimer); otpTimer = null; }
+      showResetStage("new-password");
+      $("new-password").focus();
+      updatePasswordStrength();
+    } catch (_) {
+      $("otp-msg").textContent = "Cannot reach the server.";
+    } finally {
+      button.disabled = Date.now() >= otpExpiresAt;
+    }
+  });
+  $("resend-otp").onclick = async () => {
+    const button = $("resend-otp");
+    button.disabled = true;
+    resendAllowedAt = Date.now() + 61 * 1000;
+    $("otp-msg").textContent = "";
+    $("otp-msg").classList.remove("success");
+    try {
+      const r = await fetch("/api/auth/resend-otp", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ email: resetEmail }),
+      });
+      const d = await r.json();
+      if (!r.ok) {
+        $("otp-msg").textContent = typeof d.detail === "string" ? d.detail : "Could not resend verification code.";
+        return;
+      }
+      $("otp-msg").classList.add("success");
+      $("otp-msg").textContent = "If an account exists with this email, a new code will be sent.";
+      $("otp-input").value = "";
+      startOtpCountdown();
+    } catch (_) {
+      $("otp-msg").textContent = "Cannot reach the server.";
+    } finally {
+      updateOtpCountdown();
+    }
+  };
+  function updatePasswordStrength() {
+    const value = $("new-password").value;
+    const requirements = {
+      length: value.length >= 8,
+      upper: /[A-Z]/.test(value),
+      lower: /[a-z]/.test(value),
+      number: /\d/.test(value),
+      special: /[^A-Za-z0-9]/.test(value),
+    };
+    Object.keys(requirements).forEach((key) => {
+      document.querySelector(`[data-rule="${key}"]`).classList.toggle("valid", requirements[key]);
+    });
+    const satisfied = Object.values(requirements).filter(Boolean).length;
+    const strength = satisfied === 5 ? "Strong" : satisfied >= 3 ? "Medium" : value ? "Weak" : "—";
+    $("password-strength").textContent = `Password strength: ${strength}`;
+    $("password-strength").classList.remove("weak", "medium", "strong");
+    if (value) $("password-strength").classList.add(strength.toLowerCase());
+    const confirmation = $("confirm-password").value;
+    const matches = confirmation.length > 0 && value === confirmation;
+    $("password-match").textContent = confirmation
+      ? matches ? "Passwords match." : "Passwords do not match."
+      : "";
+    $("password-match").classList.toggle("valid", matches);
+    $("reset-submit").disabled = satisfied !== 5 || !matches || !resetToken;
+  }
+  $("new-password").addEventListener("input", updatePasswordStrength);
+  $("confirm-password").addEventListener("input", updatePasswordStrength);
+  $("toggle-reset-password").onclick = () => {
+    const show = $("new-password").type === "password";
+    $("new-password").type = show ? "text" : "password";
+    $("confirm-password").type = show ? "text" : "password";
+    $("toggle-reset-password").textContent = show ? "HIDE" : "SHOW";
+  };
+  $("new-password-form").addEventListener("submit", async (e) => {
+    e.preventDefault();
+    updatePasswordStrength();
+    if ($("reset-submit").disabled) return;
+    const button = $("reset-submit");
+    button.disabled = true;
+    $("reset-msg").textContent = "";
+    try {
+      const r = await fetch("/api/auth/reset-password", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          reset_token: resetToken,
+          new_password: $("new-password").value,
+          confirm_password: $("confirm-password").value,
+        }),
+      });
+      const d = await r.json();
+      if (!r.ok) {
+        $("reset-msg").textContent = typeof d.detail === "string" ? d.detail : "Could not reset password.";
+        updatePasswordStrength();
+        return;
+      }
+      resetToken = "";
+      $("new-password").value = "";
+      $("confirm-password").value = "";
+      if (otpTimer) { clearInterval(otpTimer); otpTimer = null; }
+      $("form").hidden = true;
+      $("tabs").hidden = true;
+      resetForms.forEach((id) => { $(id).hidden = true; });
+      $("reset-success").hidden = false;
+      $("card-title").textContent = "Password Reset";
+      $("card-subtitle").textContent = "";
+    } catch (_) {
+      $("reset-msg").textContent = "Cannot reach the server.";
+      updatePasswordStrength();
+    }
+  });
+  $("registration-verification").addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const submit = $("verify-registration");
+    submit.disabled = true;
+    $("registration-msg").textContent = "";
+    try {
+      const r = await fetch("/api/auth/verify-registration", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ username: $("u").value, code: $("registration-code").value }),
+      });
+      if (r.ok) {
+        const d = await r.json();
+        showLogin();
+        $("p").value = "";
+        $("msg").classList.add("success");
+        $("msg").textContent = d.message || "Account created. Please sign in.";
+        $("u").focus();
+        return;
+      }
+      const d = await r.json();
+      $("registration-msg").textContent = typeof d.detail === "string" ? d.detail : "Could not verify email.";
+    } catch (_) {
+      $("registration-msg").textContent = "Cannot reach the server.";
+    } finally {
+      submit.disabled = false;
+    }
+  });
+  $("eye").onclick = () => {
+    const show = $("p").type === "password";
+    $("p").type = show ? "text" : "password";
+    $("eye").textContent = show ? "HIDE" : "SHOW";
+  };
+
+  $("form").addEventListener("submit", async (e) => {
+    e.preventDefault();
+    $("msg").textContent = "";
+    $("msg").classList.remove("success");
+    $("go").disabled = true;
+    try {
+      const r = await fetch(`/api/auth/${mode}`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          username: $("u").value,
+          password: $("p").value,
+          ...(mode === "register"
+            ? { name: $("name").value, email: $("email").value }
+            : { remember_me: $("remember-me").checked }),
+        }),
+      });
+      if (r.ok) {
+        if (mode === "login") { location.href = "/"; return; }
+        $("form").hidden = true;
+        $("registration-verification").hidden = false;
+        $("tabs").hidden = true;
+        $("card-title").textContent = "Verify your email";
+        $("card-subtitle").textContent = "Enter the 6-digit code sent to your email.";
+        $("registration-code").focus();
+        return;
+      }
+      let detail = "Something went wrong.";
+      try {
+        const d = await r.json();
+        detail = typeof d.detail === "string" ? d.detail : "Check username (3+ chars) and password (8+ chars).";
+      } catch (_) {}
+      $("msg").textContent = detail;
+    } catch (_) {
+      $("msg").textContent = "Cannot reach the server.";
+    } finally {
+      $("go").disabled = false;
+    }
+  });
+
+
+
+
+  // ---- open / close login card ----
+  function setOpen(on) {
+    document.body.classList.toggle("open", on);
+    if (window.__place) window.__place();
+    if (on) setTimeout(() => $("u").focus(), 500);
+  }
+  $("open-login").onclick = () => setOpen(true);
+  $("close-login").onclick = () => setOpen(false);
+  addEventListener("keydown", (e) => { if (e.key === "Escape") setOpen(false); });
+
+  // ================= animated command-deck background =================
+  (function () {
+    const cv = $("bg"), ctx = cv.getContext("2d");
+    let W = 0, H = 0, t = 0, cxF = 0.5;
+    const size = () => { W = cv.width = innerWidth; H = cv.height = innerHeight; };
+    addEventListener("resize", size); size();
+    const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const pts = Array.from({ length: 70 }, () => ({
+      x: Math.random(), y: Math.random(), vx: (Math.random() - .5) * 0.00028, vy: (Math.random() - .5) * 0.00028,
+    }));
+    function frame() {
+      t += 1;
+      const tgt = innerWidth > 900 && document.body.classList.contains("open") ? 0.38 : 0.5;
+      cxF += (tgt - cxF) * 0.06;
+      const cx = W * cxF, cy = H * 0.5;
+      const bgG = ctx.createRadialGradient(cx, cy, 0, cx, cy, Math.max(W, H) * 0.85);
+      bgG.addColorStop(0, "#0b2f52"); bgG.addColorStop(0.45, "#06152b"); bgG.addColorStop(1, "#02040a");
+      ctx.fillStyle = bgG; ctx.fillRect(0, 0, W, H);
+
+      // perspective grid floor + ceiling (moves toward the viewer)
+      const hy = H * 0.5;
+      ctx.lineWidth = 1;
+      for (const dir of [1, -1]) {
+        ctx.strokeStyle = "rgba(45,212,191,0.16)";
+        for (let i = -24; i <= 24; i++) {
+          ctx.beginPath(); ctx.moveTo(cx + i * 14, hy);
+          ctx.lineTo(cx + i * W * 0.1, dir > 0 ? H : 0); ctx.stroke();
+        }
+        const off = (t * 0.003) % 1;
+        for (let k = 0; k < 16; k++) {
+          const p = (k + off) / 16;
+          const y = hy + dir * (H * 0.5) * p * p;
+          ctx.strokeStyle = `rgba(45,212,191,${0.05 + 0.2 * p})`;
+          ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(W, y); ctx.stroke();
+        }
+      }
+
+      // radar rings + sweep around the globe
+      const R = Math.min(W, H) * 0.62;
+      for (let i = 0; i < 4; i++) {
+        const r = ((t * 0.5 + i * (R / 4)) % R) + 20;
+        ctx.strokeStyle = `rgba(45,212,191,${0.28 * (1 - r / R)})`;
+        ctx.beginPath(); ctx.arc(cx, cy, r, 0, Math.PI * 2); ctx.stroke();
+      }
+      ctx.save(); ctx.translate(cx, cy); ctx.rotate(t * 0.012);
+      for (let j = 0; j < 45; j++) {
+        ctx.rotate(-0.014);
+        ctx.strokeStyle = `rgba(45,212,191,${0.16 * (1 - j / 45)})`;
+        ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(R, 0); ctx.stroke();
+      }
+      ctx.restore();
+
+      // drifting network of points
+      for (const p of pts) {
+        p.x += p.vx; p.y += p.vy;
+        if (p.x < 0 || p.x > 1) p.vx *= -1;
+        if (p.y < 0 || p.y > 1) p.vy *= -1;
+      }
+      const lim = Math.min(W, H) * 0.16;
+      for (let i = 0; i < pts.length; i++) {
+        const a = pts[i], ax = a.x * W, ay = a.y * H;
+        ctx.fillStyle = "rgba(94,234,212,0.7)";
+        ctx.fillRect(ax - 1, ay - 1, 2.4, 2.4);
+        for (let j = i + 1; j < pts.length; j++) {
+          const b = pts[j], d = Math.hypot(ax - b.x * W, ay - b.y * H);
+          if (d < lim) {
+            ctx.strokeStyle = `rgba(59,130,246,${0.28 * (1 - d / lim)})`;
+            ctx.beginPath(); ctx.moveTo(ax, ay); ctx.lineTo(b.x * W, b.y * H); ctx.stroke();
+          }
+        }
+      }
+      if (!still) requestAnimationFrame(frame);
+    }
+    frame();
+  })();
+
+  // ================= 3D satellite globe with live hazards =================
+  const IMG = "https://unpkg.com/three-globe@2.31.1/example/img/";
+  const LAYERS = {
+    // NASA Earth Observatory, Blue Marble Next Generation (July 2004), Reto Stöckli.
+    sat: "/static/earth-blue-marble-4k.jpg",
+    day: IMG + "earth-day.jpg",
+    night: IMG + "earth-night.jpg",
+  };
+  const TYPE_COLOR = { cyclone: "#b789ff", flood: "#42a5ff", wildfire: "#ff5d63", landslide: "#b88964",
+                       tsunami: "#55e6e2", earthquake: "#ff9b52", disaster: "#e879f9" };
+  const TYPE_ICON = { cyclone: "\u25C9", flood: "\u2248", wildfire: "\u2668", landslide: "\u25E2",
+                      tsunami: "\u224B", earthquake: "\u2301", disaster: "\u25CF" };
+  const magColor = (m) => m >= 6 ? "#f472b6" : m >= 4.5 ? "#ef4444" : m >= 3 ? "#fb923c" : "#fde047";
+  const esc = (t) => String(t ?? "").replace(/[&<>"']/g, (c) => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[c]));
+  let g = null, quakes = [], alerts = [];
+
+  function refreshGlobe() {
+    if (!g) return;
+    g.pointsData(quakes);
+    g.ringsData(quakes.filter((q) => q.mag >= 4.5));
+    g.htmlElementsData(alerts);
+  }
+
+  function renderList() {
+    $("s-eq").textContent = quakes.length;
+    $("s-strong").textContent = quakes.filter((q) => q.mag >= 5).length;
+    $("s-gd").textContent = alerts.length;
+  }
+
+  async function loadQuakes() {
+    try {
+      const r = await fetch("https://earthquake.usgs.gov/earthquakes/feed/v1.0/summary/2.5_day.geojson");
+      const d = await r.json();
+      quakes = d.features.filter((f) => f.geometry && f.properties.mag != null).map((f) => ({
+        lat: f.geometry.coordinates[1], lng: f.geometry.coordinates[0],
+        mag: f.properties.mag, place: f.properties.place || "Unknown location", time: f.properties.time,
+        color: magColor(f.properties.mag),
+        alt: 0.012 + f.properties.mag * 0.012, radius: 0.16 + f.properties.mag * 0.05,
+        maxR: 2 + f.properties.mag, speed: 1.6, period: 1700,
+      }));
+    } catch (_) { quakes = []; }
+    refreshGlobe(); renderList();
+  }
+
+  async function loadAlerts() {
+    try {
+      const r = await fetch("/api/public/events");
+      const d = await r.json();
+      alerts = (d.alerts || []).map((a) => ({
+        lat: a.latitude, lng: a.longitude, type: a.type, title: a.title, level: a.alert_level,
+      }));
+    } catch (_) { alerts = []; }
+    refreshGlobe(); renderList();
+  }
+
+  function makeAlertEl(d) {
+    const el = document.createElement("div");
+    el.className = "hz";
+    el.textContent = TYPE_ICON[d.type] || TYPE_ICON.disaster;
+    el.style.color = TYPE_COLOR[d.type] || TYPE_COLOR.disaster;
+    el.title = `${d.title}${d.level ? " (" + d.level + ")" : ""}`;
+    el.onclick = () => g.pointOfView({ lat: d.lat, lng: d.lng, altitude: 1.4 }, 1000);
+    return el;
+  }
+
+  function startGlobe() {
+    const box = $("globe");
+    const activeLayer = document.querySelector("#layers button.on").dataset.l;
+    g = Globe({ rendererConfig: { antialias: true, alpha: true } })(box)
+      .backgroundColor("rgba(0,0,0,0)")
+      .globeImageUrl(LAYERS[activeLayer])
+      .atmosphereColor("#5eead4").atmosphereAltitude(0.13)
+      .pointLat("lat").pointLng("lng").pointColor("color").pointAltitude("alt").pointRadius("radius")
+      .pointLabel((q) => `<div class="tip"><b>M${q.mag.toFixed(1)}</b> ${esc(q.place)}<br>${new Date(q.time).toLocaleString()}</div>`)
+      .ringLat("lat").ringLng("lng").ringColor((q) => (t) => `rgba(${q.mag >= 6 ? "244,114,182" : "239,68,68"},${1 - t})`)
+      .ringMaxRadius("maxR").ringPropagationSpeed("speed").ringRepeatPeriod("period")
+      .htmlLat("lat").htmlLng("lng").htmlAltitude(0.03).htmlElement(makeAlertEl)
+      .width(innerWidth).height(innerHeight);
+    const c = g.controls();
+    c.autoRotate = true; c.autoRotateSpeed = 0.35; c.enablePan = false;
+    c.minDistance = 160; c.maxDistance = 520;
+    g.pointOfView({ lat: 20, lng: 78, altitude: 1.9 }, 0);
+    const renderer = g.renderer();
+    const place = () => {
+      const width = box.clientWidth;
+      const height = box.clientHeight;
+      // Use HiDPI rendering within a bounded drawing-buffer size.
+      const pixelRatio = Math.min(devicePixelRatio || 1, 2, Math.sqrt(8_300_000 / (width * height)));
+      if (renderer.getPixelRatio() !== pixelRatio) renderer.setPixelRatio(pixelRatio);
+      g.width(width).height(height);
+      box.style.transform = innerWidth > 900 && document.body.classList.contains("open") ? "translateX(-12%)" : "none";
+    };
+    window.__place = place;
+    addEventListener("resize", place); place();
+    refreshGlobe();
+  }
+
+  document.querySelectorAll("#layers button").forEach((b) => {
+    b.onclick = () => {
+      document.querySelectorAll("#layers button").forEach((x) => x.classList.toggle("on", x === b));
+      if (g) g.globeImageUrl(LAYERS[b.dataset.l]);
+    };
+  });
+
+  const lib = document.createElement("script");
+  lib.src = "https://unpkg.com/globe.gl@2.33.1/dist/globe.gl.min.js";
+  lib.onload = () => { startGlobe(); loadQuakes(); loadAlerts(); setInterval(loadQuakes, 300000); setInterval(loadAlerts, 600000); };
+  lib.onerror = () => { $("list").textContent = "3D library could not load. Check your internet connection."; };
+  document.head.appendChild(lib);
+  HazardTicker.mount("#list", {
+  interval: 4500,
+  eventsUrl: "/api/public/events",
+  onShow: (e) => { if (g && e.lat != null) g.pointOfView({ lat: e.lat, lng: e.lng, altitude: 1.7 }, 1400); }
+});
+})();
+</script>
+</body>
+</html>

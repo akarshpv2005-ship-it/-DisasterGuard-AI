@@ -1,0 +1,362 @@
+﻿<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0B1120">
+  <meta name="description" content="DisasterGuard AI — live geospatial disaster intelligence dashboard.">
+  <title>DisasterGuard AI | Geospatial Command Center</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400..700;1,9..40,400..700&family=JetBrains+Mono:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+  <link rel="stylesheet" href="/static/design.css?v=1">
+  <link rel="stylesheet" href="/static/styles.css?v=place-search-1">
+  <link rel="stylesheet" href="/static/chatbot.css?v=command-1">
+  <link rel="stylesheet" href="/static/response.css?v=resources-2">
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" defer></script>
+  <script src="https://unpkg.com/lucide@0.468.0/dist/umd/lucide.min.js" defer></script>
+  <script src="/static/globe3d.js?v=place-search-1" defer></script>
+  <script src="/static/response.js?v=resources-2" defer></script>
+  <script src="/static/app.js?v=place-search-2" defer></script>
+  <script src="/static/ticker.js?v=hazard-focus-1" defer></script>
+  <script src="/static/chatbot.js?v=command-1" defer></script>
+</head>
+<body>
+  <div class="app-shell" id="top">
+    <aside class="sidebar" id="dashboard-sidebar" aria-label="Primary navigation">
+      <a class="brand" href="#top" aria-label="DisasterGuard AI home">
+        <span class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 32 32">
+            <path d="M16 3 27 7v8c0 7-4.7 11.7-11 14C9.7 26.7 5 22 5 15V7l11-4Z"/>
+            <path d="m10.5 16 3.5 3.5 7.5-8"/>
+          </svg>
+        </span>
+        <span class="brand-name">
+          DisasterGuard <span>AI</span>
+          <small>GEOSPATIAL INTELLIGENCE</small>
+        </span>
+      </a>
+
+      <nav id="module-nav" aria-label="Dashboard"></nav>
+    </aside>
+
+    <button type="button" id="drawer-backdrop" tabindex="-1" aria-hidden="true" hidden></button>
+    <main class="main-content">
+      <header class="topbar">
+        <div class="topbar-heading">
+          <button type="button" class="icon-button" id="module-toggle" aria-expanded="true" aria-controls="dashboard-sidebar" aria-label="Toggle navigation"></button>
+          <span id="workspace-name">Overview</span>
+        </div>
+
+        <div class="topbar-tools">
+          <form id="location-search-form" class="location-search" role="search">
+            <svg class="search-svg" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+            <input id="location-search" type="search" maxlength="120" aria-label="Search for a place or coordinates" aria-controls="location-search-results" placeholder="Search place or lat, lon">
+            <button type="submit" id="search-location">LOCATE</button>
+            <section id="location-search-results" class="location-search-results" aria-label="Location search results" hidden>
+              <p id="location-search-status" role="status"></p>
+              <ul id="location-search-alerts" hidden></ul>
+            </section>
+          </form>
+
+          <span class="connection-badge">
+            <span class="pulse" aria-hidden="true"></span>
+            <span id="connection-state">Connecting to live sources</span>
+          </span>
+
+          <button type="button" class="refresh-button" id="refresh-button" aria-label="Refresh monitoring data" title="Refresh now">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"/><path d="M16 16h5v5"/></svg>
+            <span class="refresh-label">Sync Feed</span>
+          </button>
+        </div>
+      </header>
+
+      <div class="content">
+        <div id="dashboard-overview">
+        <section id="live-event-widget" class="glass-panel hzt-home" aria-label="Live disaster notifications"></section>
+
+        <!-- Tactical Coordinate Control Bar -->
+        <section class="monitoring-strip glass-panel" id="settings" aria-label="Monitoring location controls">
+          <div class="monitoring-location">
+            <span class="location-mark" aria-hidden="true">
+              <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/><circle cx="12" cy="12" r="8" stroke-dasharray="2 2"/></svg>
+            </span>
+            <span>
+              <small>ACTIVE WATCH SECTOR</small>
+              <strong id="location-label" class="mono-val">28.6139, 77.2090</strong>
+            </span>
+          </div>
+
+          <form id="location-form">
+            <label>
+              LATITUDE
+              <input id="latitude" name="latitude" type="number" min="-90" max="90" step="any" value="28.6139" required>
+            </label>
+            <label>
+              LONGITUDE
+              <input id="longitude" name="longitude" type="number" min="-180" max="180" step="any" value="77.2090" required>
+            </label>
+            <label>
+              SCAN RADIUS
+              <select id="radius" name="radius">
+                <option value="100">100 km</option>
+                <option value="250" selected>250 km</option>
+                <option value="500">500 km</option>
+                <option value="1000">1,000 km</option>
+              </select>
+            </label>
+            <button class="locate-button" type="button" id="use-location" aria-label="Use my current location" title="Use GPS location">
+              <svg viewBox="0 0 24 24"><polygon points="3 11 22 2 13 21 11 13 3 11"/></svg>
+            </button>
+            <button class="update-button" type="submit">
+              Lock Sector <span aria-hidden="true">↗</span>
+            </button>
+          </form>
+
+          <div class="update-meta">
+            <span class="last-refresh-dot" aria-hidden="true"></span>
+            <span id="updated-at" class="mono-val">Awaiting telemetry</span>
+          </div>
+        </section>
+
+        <section id="error-banner" class="error-banner" role="status" hidden></section>
+        <section id="source-status" class="source-status" aria-label="Data source status"></section>
+
+        <section class="summary-grid" aria-label="Monitoring summary">
+          <article class="glass-panel summary-card"><span>Nearby events</span><strong id="summary-events">?</strong></article>
+          <article class="glass-panel summary-card"><span>High and critical signals</span><strong id="summary-risk">?</strong></article>
+          <article class="glass-panel summary-card"><span>Feeds available</span><strong id="summary-feeds">?</strong></article>
+          <article class="glass-panel summary-card"><span>Local temperature</span><strong id="summary-weather">?</strong></article>
+        </section>
+
+        <!-- 01 / Situational Map & Location Intelligence -->
+        <section class="map-section" id="map-view" aria-labelledby="map-title">
+          <div class="section-heading map-heading">
+            <div>
+              <h1 id="map-title">Live Disaster Map</h1>
+            </div>
+            <div class="map-heading-meta">
+              
+              <span class="map-count mono-val" id="map-event-count">Waiting for feed</span>
+            </div>
+          </div>
+
+          <div id="map-pick-status" class="map-pick-status" role="status" hidden><span id="map-pick-message"></span></div>
+          <div class="map-layout">
+            <div class="map-frame">
+              <div id="map" role="application" aria-label="Interactive map showing the selected monitoring radius and geolocated disaster events">
+                <div class="map-fallback" id="map-fallback">
+                  <span class="loader" aria-hidden="true"></span>
+                  <strong>Initializing Geospatial Engine…</strong>
+                  <span>Connecting to satellite and vector tile layers.</span>
+                </div>
+              </div>
+
+              <!-- HUD Corner Reticles -->
+              <div class="hud-corner top-left" aria-hidden="true"></div>
+              <div class="hud-corner bottom-right" aria-hidden="true"></div>
+
+              <button
+                type="button"
+                class="map-fullscreen-button"
+                id="map-fullscreen-button"
+                aria-label="View map fullscreen"
+                aria-pressed="false"
+              >
+                <svg class="fullscreen-enter-icon" viewBox="0 0 24 24" aria-hidden="true">
+                  <path d="M8 3H3v5M16 3h5v5M3 16v5h5M21 16v5h-5"/>
+                </svg>
+                <svg class="fullscreen-exit-icon" viewBox="0 0 24 24" aria-hidden="true">
+                  <path d="M8 3v5H3M16 3v5h5M3 16h5v5M21 16h-5v5"/>
+                </svg>
+                <span class="map-fullscreen-label">Full screen</span>
+              </button>
+
+              <div class="map-overlay map-overlay-top">
+                <span class="map-target-icon" aria-hidden="true">◎</span>
+                <span>
+                  <small>WATCH PERIMETER</small>
+                  <strong id="map-location-label" class="mono-val">28.6139, 77.2090</strong>
+                </span>
+              </div>
+
+              <div class="map-overlay map-legend" aria-label="Disaster marker legend">
+                <span><i class="legend-dot flood"></i>Flood</span>
+                <span><i class="legend-dot cyclone"></i>Cyclone</span>
+                <span><i class="legend-dot earthquake"></i>Earthquake</span>
+                <span><i class="legend-dot landslide"></i>Landslide</span>
+                <span><i class="legend-dot wildfire"></i>Forest fire</span>
+                <span><i class="legend-dot tsunami"></i>Tsunami</span>
+              </div>
+
+              <button type="button" class="map-filter-reset" id="map-filter-reset" hidden>Show all events</button>
+              <div class="map-tile-warning" id="map-tile-warning" role="status" hidden></div>
+              <div class="map-tile-note mono-val" id="map-tile-note">STREET MAP · OPENSTREETMAP</div>
+            </div>
+
+            <aside class="intel-panel glass-panel" aria-label="Location intelligence">
+              <div class="intel-heading">
+                <div>
+                  <p class="eyebrow">SECTOR TELEMETRY</p>
+                  <h2>Location Intelligence</h2>
+                </div>
+                <span class="area-badge mono-val" id="area-radius">250 KM</span>
+              </div>
+
+              <div class="selected-coordinates">
+                <span class="coordinate-cross" aria-hidden="true">+</span>
+                <span>
+                  <small>TARGET COORDINATES</small>
+                  <strong id="intel-coordinates" class="mono-val">28.6139, 77.2090</strong>
+                </span>
+              </div>
+
+              <section class="selected-event" id="selected-event-panel" aria-live="polite">
+                <div class="selected-event-title">
+                  <span class="event-pin" aria-hidden="true">⌖</span>
+                  <span>
+                    <small>SELECTED EVENT</small>
+                    <strong id="selected-event-name">Monitoring center</strong>
+                  </span>
+                </div>
+                <p id="selected-event-details">Select a map marker or an event from the activity list.</p>
+                <div id="impact-analysis"></div>
+              </section>
+
+              <section class="intel-block" id="weather">
+                <div class="intel-section-title">
+                  <h3>Atmospheric Conditions</h3>
+                  <span class="weather-provider mono-val">OPEN-METEO</span>
+                </div>
+                <div id="weather-details" class="weather-details">
+                  <p class="empty-note">Waiting for forecast data…</p>
+                </div>
+                <div id="rainfall-forecast" class="rainfall-forecast">
+                  <p class="empty-note">Rain forecast unavailable until weather data loads.</p>
+                </div>
+              </section>
+
+              <section class="intel-block alert-block" id="alerts">
+                <div class="intel-section-title">
+                  <h3>Detected Events</h3>
+                  <span id="report-count" class="count-pill mono-val">—</span>
+                </div>
+                <div id="reports-list" class="reports-list">
+                  <p class="empty-note">Scanning feeds for nearby reports…</p>
+                </div>
+              </section>
+
+            </aside>
+          </div>
+
+          <div class="map-footer">
+            <span>Geolocated events from USGS seismic and GDACS global alert feeds.</span>
+            <span>Switch between street, satellite, and terrain layers using map controls.</span>
+          </div>
+        </section>
+
+        <!-- 02 / Multi-Hazard Screening Matrix -->
+        <section class="hazard-section" id="hazards" aria-labelledby="hazard-heading">
+          <div class="section-heading">
+            <div>
+              <h2 id="hazard-heading">Risk Assessment</h2>
+              <p class="section-subtitle">Weather screening and reported events within your monitoring area</p>
+            </div>
+            <span class="section-note"><span class="tiny-live" aria-hidden="true"></span> Auto-syncs every 5 min</span>
+          </div>
+          <div id="hazard-grid" class="hazard-grid" aria-live="polite">
+            <div class="loading-card"><span class="loader" aria-hidden="true"></span> Analyzing regional hazard feeds…</div>
+          </div>
+        </section>
+
+        <!-- AI Inference Engine Banner -->
+        <section class="ai-panel glass-panel" aria-labelledby="ai-heading">
+          <div class="ai-panel-heading">
+            <span class="ai-emblem" aria-hidden="true">
+              <svg viewBox="0 0 24 24"><path d="M12 2a4 4 0 0 1 4 4v2h2a4 4 0 0 1 0 8h-2v2a4 4 0 0 1-8 0v-2H6a4 4 0 0 1 0-8h2V6a4 4 0 0 1 4-4Z"/></svg>
+            </span>
+            <div>
+              <h2 id="ai-heading">Model screening</h2>
+            </div>
+            <span class="not-connected-badge mono-val">API STREAM: RULE-BASED SCREENING</span>
+          </div>
+          <p class="ai-disclaimer">Screening uses forecast conditions and source-reported events. Check official warnings for local risk and protective actions.</p>
+          <div class="model-status-grid" id="model-status-grid" aria-label="Prediction model output availability"></div>
+        </section>
+
+        <!-- 03 / Operational Telemetry & Analytics -->
+        <section class="analytics-section" id="analytics" aria-labelledby="analytics-heading">
+          <div class="section-heading">
+            <div>
+              <h2 id="analytics-heading">Live feed analytics</h2>
+              <p class="section-subtitle">Live categorical breakdown across detected events and screening signals</p>
+            </div>
+          </div>
+
+          <div class="analytics-grid">
+            <article class="analytics-card glass-panel">
+              <div class="analytics-title">
+                <span class="analytics-icon">◉</span>
+                <div>
+                  <h3>Events by Hazard Type</h3>
+                  <p>Geolocated records inside watch radius</p>
+                </div>
+              </div>
+              <div class="bar-chart" id="event-distribution"></div>
+            </article>
+
+            <article class="analytics-card glass-panel">
+              <div class="analytics-title">
+                <span class="analytics-icon">▥</span>
+                <div>
+                  <h3>Threat Level Breakdown</h3>
+                  <p>Distribution across 6 hazard vectors</p>
+                </div>
+              </div>
+              <div class="bar-chart" id="risk-distribution"></div>
+            </article>
+
+          </div>
+        </section>
+
+        <aside class="notice glass-panel">
+          <span class="notice-icon" aria-hidden="true">i</span>
+          <p>
+            <strong>Safety advisory</strong><br>
+            Screening levels use public forecasts and event reports. Follow official evacuations, alerts, and instructions from local authorities.
+          </p>
+        </aside>
+
+        <section class="overview-tools">
+          <article class="glass-panel quick-actions">
+            <h2>Emergency shortcuts</h2>
+            <a class="button button-primary" href="#resources">Find nearby resources</a>
+            <a class="button button-danger" href="#sos">Open emergency SOS</a>
+            <a class="button" href="#community">Report an incident</a>
+          </article>
+          <article class="glass-panel activity-card">
+            <h2>Disaster activity</h2>
+            <ol id="activity-timeline" class="activity-timeline" aria-label="Latest nearby reports"></ol>
+          </article>
+        </section>
+        </div>
+        <section class="glass-panel response-panel" hidden id="response-panel" aria-labelledby="response-title">
+          <h1 id="response-title" tabindex="-1">Response tools</h1>
+          <p id="response-status" role="status"></p>
+          <div id="response-content"></div>
+        </section>
+        <footer>
+          <a class="footer-brand" href="#top">DISASTERGUARD <span>AI</span></a>
+          <span class="footer-sources mono-val">FEEDS <i>·</i> USGS <i>·</i> GDACS <i>·</i> OPEN-METEO <i>·</i> © OpenStreetMap</span>
+          <a class="docs-link" href="/docs">API Documentation <span aria-hidden="true">↗</span></a>
+        </footer>
+      </div>
+    </main>
+  </div>
+</body>
+</html>
+
+
+
+

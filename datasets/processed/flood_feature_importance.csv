@@ -1,0 +1,124 @@
+Feature,Importance
+num__Recession Time (day),0.034902647
+num__Mean Temperature of Warmest Quarter,0.03243639
+num__Event Duration (days),0.030979892
+num__Annual Precipitation,0.026755314
+num__Secondorder Streams  Mean Length,0.025639014
+num__FirstSecond Bifurcation Ratio,0.025522707
+num__2010_GDP_PC_PPP,0.02534279
+num__2015_HDI,0.024798412
+num__2010_HDI,0.02380179
+num__Temperature Seasonality,0.022060635
+num__2005_GDP_PC_PPP,0.022050485
+num__2015_GDP_PC_PPP,0.021492003
+num__Mean Temperature of Driest Quarter,0.01823895
+num__Mean Temperature of Coldest Quarter,0.017885186
+num__Precipitation of Coldest Quarter,0.017297713
+cat__Soil type_No dominant class,0.016375342
+cat__Land cover_Forest,0.016029866
+num__2005_HDI,0.01567609
+num__Precipitation of Driest Quarter,0.01553367
+num__Precipitation of Wettest Month,0.015206485
+num__2000_GDP_PC_PPP,0.014421483
+num__Min Temperature of Coldest Month,0.013523715
+num__Precipitation of Driest Month,0.013485323
+num__Population Density,0.01348401
+num__Urban percentage,0.012768604
+num__Relief Ratio,0.012123588
+num__1995_GDP_PPP,0.012035186
+num__ThirdForth Stream Length Ratio,0.011878026
+num__Night Light,0.011708048
+num__Catchment Relief,0.0114518935
+num__1995_GDP_PC_PPP,0.011033158
+num__SecondThird Stream Length Ratio,0.011029942
+num__Road Density,0.0105931135
+num__Channel Frequency,0.0103188455
+num__Infiltration Number,0.010225128
+num__Max Temperature of Warmest Month,0.0102182
+num__Drainage Intensity,0.010167721
+num__Peak Flood Level (m),0.009686689
+num__Isothermality,0.009239927
+num__Catchment Length,0.009214025
+num__Drainage Texture,0.009158204
+num__Precipitation of Warmest Quarter,0.009045149
+num__Form Factor,0.008976953
+num__Precipitation Seasonality,0.008914308
+num__Maximal Flow Length,0.008806064
+num__Start_Year,0.008699198
+num__Stream Order,0.008464361
+num__Precipitation of Wettest Quarter,0.008302462
+num__Mean Diurnal Range,0.0082778
+num__Population Count,0.008043279
+num__SecondThird Bifurcation Ratio,0.008038785
+num__Compactness Coefficient,0.007808403
+num__Firstorder Streams  Mean  Length,0.0075688325
+num__2015_GDP_PPP,0.0074287383
+num__T1d,0.0074187913
+num__Catchment Perimeter,0.007392159
+num__Lemniscates Value,0.007299015
+num__1990_GDP_PPP,0.0071585258
+num__No. of Fourthorder Streams,0.0069492785
+num__1990_GDP_PC_PPP,0.006760672
+num__Downvalley Length,0.006658285
+num__Circularity Ratio,0.0064977882
+num__No. of Thirdorder Streams,0.006420694
+num__Thirdorder Streams Mean Length,0.006290477
+num__Annual Mean Temperature,0.00618754
+num__Time to Peak (days),0.006172074
+num__Fourthorder Streams Mean Length,0.006069695
+num__Fourthorder Streams Length,0.005986235
+num__T7d,0.005532075
+num__FirstSecond Stream Length Ratio,0.0054691928
+num__Mean Temperature of Wettest Quarter,0.0054615606
+num__Basin Magnitude,0.005115433
+num__Fitness Ratio,0.004906798
+num__T8d,0.004905875
+num__T3d,0.0048749154
+num__No. of Secondorder Streams,0.0048044375
+num__Thirdorder Streams Length,0.004717344
+num__Sinuosity Index,0.004644248
+num__T2d,0.0046149553
+num__No. of Firstorder Streams,0.004569025
+num__Drainage Density,0.004285401
+num__Ruggedness Number,0.004041248
+num__T5d,0.0039893608
+num__T9d,0.003977733
+num__ThirdForth Bifurcation Ratio,0.0038567765
+num__T4d,0.0037160974
+num__Secondorder Streams Length,0.0036309944
+num__Wandering Ratio,0.0032471514
+num__2000_GDP_PPP,0.003185218
+num__Firstorder Streams Length,0.0030929416
+cat__Soil type_Luvisols,0.003031835
+num__T10d,0.0028788385
+num__T6d,0.0024060474
+cat__lithology type_Acid plutonic rocks,0.0022896538
+num__Start_Day,0.002175505
+num__Start_Month,0.0014847275
+num__Drainage Area,0.0009607346
+num__Temperature Annual Range,0.0007079921
+num__Elongation Ratio,0.0
+num__Num Peak FL,0.0
+num__2010_GDP_PPP,0.0
+num__2005_GDP_PPP,0.0
+num__1990_HDI,0.0
+cat__KoppenGeiger Climate Type_No dominant class,0.0
+num__1995_HDI,0.0
+num__2000_HDI,0.0
+cat__KoppenGeiger Climate Type_Arid,0.0
+cat__Land cover_Cropland,0.0
+cat__KoppenGeiger Climate Type_Tropical,0.0
+cat__KoppenGeiger Climate Type_Temperate,0.0
+cat__Land cover_Mosaic vegetation,0.0
+cat__Soil type_Cambisols,0.0
+cat__Soil type_Fluvisols,0.0
+cat__Soil type_Acrisols,0.0
+cat__Land cover_No dominant class,0.0
+cat__Soil type_Lixisols,0.0
+cat__Soil type_Leptosols,0.0
+cat__Soil type_Vertisols,0.0
+cat__lithology type_Basic volcanic rocks,0.0
+cat__lithology type_Metamorphics,0.0
+cat__lithology type_No dominant class,0.0
+cat__lithology type_Siliciclastic sedimentary rocks,0.0
+cat__lithology type_Unconsolidated sediments,0.0
